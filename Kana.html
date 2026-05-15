@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kana Master - Optimized Pro with Memory Guide</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --danger: #f43f5e;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+        .container { max-width: 950px; width: 100%; background: var(--card-bg); padding: 30px; border-radius: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .hidden { display: none !important; }
+        
+        h1 { text-align: center; margin-bottom: 8px; font-size: 32px; color: #0f172a; font-weight: 800; letter-spacing: -0.5px; }
+        p.subtitle { text-align: center; color: #64748b; margin-bottom: 35px; font-size: 16px; }
+        
+        /* Menu Screen */
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; }
+        .menu-btn { background: var(--card-bg); border: 2px solid var(--border); padding: 35px 20px; border-radius: 16px; font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .menu-btn:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-3px); box-shadow: 0 12px 20px -8px rgba(99, 102, 241, 0.15); }
+        .menu-btn span { display: block; font-size: 48px; margin-bottom: 12px; }
+
+        /* Back Buttons */
+        .back-btn { background: none; border: none; color: #64748b; cursor: pointer; font-size: 16px; margin-bottom: 25px; align-self: flex-start; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+        .back-btn:hover { color: var(--text); }
+
+        /* Chart Header Toggle Switch */
+        .chart-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .toggle-container { display: flex; align-items: center; gap: 10px; background: #f1f5f9; padding: 6px 12px; border-radius: 30px; font-weight: 600; font-size: 14px; color: #475569; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .3s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* Chart View Styles */
+        .charts-container { display: grid; grid-template-columns: 1fr; gap: 30px; }
+        @media (min-width: 850px) { .charts-container { grid-template-columns: 1.2fr 0.8fr; } }
+        .chart-section h3 { font-size: 15px; margin-bottom: 14px; color: #475569; border-bottom: 2px solid var(--border); padding-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .chart-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 30px; }
+        .chart-grid.digraphs-layout { grid-template-columns: repeat(3, 1fr); }
+        
+        .chart-cell { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px 4px; text-align: center; transition: all 0.2s; position: relative; cursor: pointer; }
+        .chart-cell:hover { background: #fff; border-color: var(--primary); transform: scale(1.03); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .chart-cell .jp { font-size: 26px; font-weight: 700; color: #1e293b; line-height: 1.2; }
+        .chart-cell .rm { font-size: 13px; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+        .chart-cell .mnemonic-hint { display: block; font-size: 11px; color: #6366f1; font-weight: 500; margin-top: 4px; background: #e0e7ff; padding: 2px 4px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chart-cell.empty { background: transparent; border: none; pointer-events: none; }
+
+        /* Setup / Column Selection View */
+        .setup-section-title { font-size: 14px; font-weight: 700; color: #475569; margin: 25px 0 12px 0; text-transform: uppercase; letter-spacing: 0.75px; }
+        .column-selection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 12px; margin-bottom: 20px; background: #f8fafc; padding: 16px; border-radius: 14px; border: 1px solid var(--border); }
+        .column-card { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 12px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; transition: all 0.15s ease; position: relative; user-select: none; }
+        .column-card:hover { border-color: #cbd5e1; transform: translateY(-1px); }
+        .column-card.selected { border-color: var(--primary); background: #f5f3ff; }
+        .column-preview { display: flex; flex-direction: column; align-items: center; font-size: 18px; font-weight: 700; color: #1e293b; }
+        .column-preview span { font-size: 12px; color: #64748b; font-weight: 500; margin-top: 2px; }
+        .checkbox-custom { width: 20px; height: 20px; border: 2px solid #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: white; }
+        .column-card.selected .checkbox-custom { background: var(--primary); border-color: var(--primary); }
+        .column-card.selected .checkbox-custom::after { content: '✓'; color: white; font-size: 12px; font-weight: bold; }
+        
+        .control-row { display: flex; gap: 12px; margin-bottom: 20px; }
+        .util-btn { flex: 1; padding: 12px; border: 1px solid var(--border); background: white; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px; color: #475569; }
+        .action-btn { background: var(--primary); color: white; border: none; padding: 16px; font-size: 18px; font-weight: 700; border-radius: 12px; cursor: pointer; width: 100%; margin-top: 20px; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2); }
+        .action-btn:hover { background: var(--primary-hover); }
+
+        /* Quiz Screen */
+        .quiz-container { max-width: 500px; margin: 0 auto; width: 100%; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-size: 14px; color: #64748b; font-weight: 600; }
+        .char-display { font-size: 108px; font-weight: 800; text-align: center; margin: 20px 0; min-height: 140px; color: #0f172a; }
+        .input-wrapper { display: flex; gap: 12px; }
+        input[type="text"] { flex: 1; padding: 16px; font-size: 20px; font-weight: 600; border: 2px solid var(--border); border-radius: 12px; outline: none; text-align: center; transition: all 0.2s; background: #f8fafc; }
+        input[type="text"]:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        .quiz-btn { background: var(--primary); color: white; border: none; padding: 16px 30px; font-size: 18px; font-weight: 700; border-radius: 12px; cursor: pointer; }
+        .feedback { text-align: center; margin-top: 25px; font-size: 22px; font-weight: 700; min-height: 32px; }
+        .feedback.correct { color: var(--success); }
+        .feedback.incorrect { color: var(--danger); }
+
+        /* Global Modal Structure Popup */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
+        .modal-box { background: white; padding: 35px; border-radius: 24px; max-width: 480px; width: 100%; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); text-align: center; max-height: 85vh; display: flex; flex-direction: column; animation: modalIn 0.2s ease-out; }
+        @keyframes modalIn { from { transform: scale(0.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        /* Mnemonic Details Specific Layout inside Modal */
+        .mnemonic-modal-char { font-size: 72px; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+        .mnemonic-modal-title { font-size: 18px; color: #475569; font-weight: bold; margin-bottom: 15px; }
+        .mnemonic-card-box { background: #f5f3ff; border: 2px dashed #c7d2fe; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 20px; }
+        .mnemonic-card-box .icon { font-size: 40px; margin-bottom: 10px; display: block; }
+        .mnemonic-card-box .desc { font-size: 16px; color: #1e293b; font-weight: 600; line-height: 1.5; }
+
+        .wrong-list-container { text-align: left; background: #fff1f2; border: 1px solid #ffe4e6; border-radius: 12px; padding: 16px; margin: 15px 0; overflow-y: auto; max-height: 200px; }
+        .wrong-list-title { font-weight: 700; color: var(--danger); font-size: 14px; margin-bottom: 8px; text-transform: uppercase; }
+        .wrong-item { font-size: 14px; margin-bottom: 6px; color: #9f1239; display: inline-block; background: white; padding: 4px 10px; border-radius: 6px; border: 1px solid #fecdd3; }
+        .modal-actions { display: flex; gap: 14px; margin-top: 10px; }
+        .modal-btn { flex: 1; padding: 14px; font-weight: 700; border-radius: 12px; cursor: pointer; border: none; font-size: 16px; }
+        .modal-btn.primary { background: var(--primary); color: white; }
+        .modal-btn.secondary { background: #f1f5f9; color: #475569; }
+        .hint-text { font-size: 12px; color: #94a3b8; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="screen-menu">
+        <h1>日本語 Kana Master</h1>
+        <p class="subtitle">Select an options chart or customize an exercise quiz</p>
+        <div class="menu-grid">
+            <button class="menu-btn" onclick="openChart('hiragana')"><span>あ</span>Hiragana Chart</button>
+            <button class="menu-btn" onclick="selectSystem('hiragana')"><span>✍️</span>Hiragana Quiz</button>
+            <button class="menu-btn" onclick="openChart('katakana')"><span>ア</span>Katakana Chart</button>
+            <button class="menu-btn" onclick="selectSystem('katakana')"><span>🧠</span>Katakana Quiz</button>
+        </div>
+    </div>
+
+    <div id="screen-chart" class="hidden">
+        <div class="chart-header-row">
+            <button class="back-btn" onclick="showScreen('screen-menu')" style="margin-bottom:0;">← Back to Menu</button>
+            <div class="toggle-container" id="mnemonic-toggle-wrapper">
+                <span>💡 Show Memory Anchors</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-mnemonic-view" onchange="handleMnemonicToggle()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        <h1 id="chart-main-title">Hiragana Chart</h1>
+        <p class="subtitle" id="chart-subtitle">Visual master reference sheet. Click any card to view its anchor guide.</p>
+        
+        <div class="charts-container">
+            <div class="chart-section">
+                <h3>Monographs</h3>
+                <div class="chart-grid" id="chart-view-monographs"></div>
+                
+                <h3>Digraphs (Compound Sounds)</h3>
+                <div class="chart-grid digraphs-layout" id="chart-view-digraphs"></div>
+            </div>
+            <div class="chart-section">
+                <h3>Monographs with Diacritics</h3>
+                <div class="chart-grid" id="chart-view-diacritics"></div>
+
+                <h3>Digraphs with Diacritics</h3>
+                <div class="chart-grid digraphs-layout" id="chart-view-digraphs-diacritics"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-setup" class="hidden">
+        <button class="back-btn" onclick="showScreen('screen-menu')">← Back to Menu</button>
+        <h1 id="setup-title">Configure Quiz</h1>
+        <p class="subtitle">Check specific vertical groups to compile your customizable practice deck.</p>
+        
+        <div class="control-row">
+            <button class="util-btn" onclick="toggleAllGroups(true)">Check All</button>
+            <button class="util-btn" onclick="toggleAllGroups(false)">Uncheck All</button>
+        </div>
+
+        <div style="overflow-y: auto; max-height: 50vh; padding-right: 5px;">
+            <div class="setup-section-title">Monographs</div>
+            <div class="column-selection-grid" id="select-monographs"></div>
+
+            <div class="setup-section-title">Monographs with Diacritics</div>
+            <div class="column-selection-grid" id="select-diacritics"></div>
+
+            <div class="setup-section-title">Digraphs</div>
+            <div class="column-selection-grid" id="select-digraphs"></div>
+
+            <div class="setup-section-title">Digraphs with Diacritics</div>
+            <div class="column-selection-grid" id="select-digraphs-diacritics"></div>
+        </div>
+
+        <button class="action-btn" onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <div id="screen-quiz" class="hidden">
+        <div class="quiz-container">
+            <button class="back-btn" onclick="exitQuiz()">← Stop Quiz</button>
+            <div class="quiz-header">
+                <span id="quiz-type-label">HIRAGANA QUIZ</span>
+                <span>Progress: <b id="score-total" style="color:var(--primary)">0</b> / <b id="score-max">0</b></span>
+            </div>
+            <div class="char-display" id="target-char">?</div>
+            <form onsubmit="handleSubmission(event)">
+                <div class="input-wrapper">
+                    <input type="text" id="quiz-input" placeholder="Type romaji..." autocomplete="off" autofocus>
+                    <button type="submit" class="quiz-btn">Submit</button>
+                </div>
+            </form>
+            <div class="feedback" id="quiz-feedback"></div>
+        </div>
+    </div>
+</div>
+
+<div id="app-modal" class="modal-overlay hidden">
+    <div class="modal-box hidden" id="modal-content-results">
+        <h2>Quiz Completed!</h2>
+        <p style="color: #64748b; font-size: 15px;">Your overall accuracy metrics</p>
+        <div class="modal-score" id="modal-score-text">0 <span>/ 0</span></div>
+        
+        <div class="wrong-list-container hidden" id="modal-errors-box">
+            <div class="wrong-list-title">Review Incorrect Matches:</div>
+            <div id="modal-wrong-items"></div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="modal-btn secondary" onclick="closeModalToMenu()">Main Menu</button>
+            <button class="modal-btn primary" onclick="restartQuizDeck()">Try Again</button>
+        </div>
+        <div class="hint-text">Tip: Press [Enter] to try again, or [Esc] for menu</div>
+    </div>
+
+    <div class="modal-box hidden" id="modal-content-mnemonic">
+        <div class="mnemonic-modal-char" id="mn-display-kana">あ</div>
+        <div class="mnemonic-modal-title" id="mn-display-romaji">Sound Value: a</div>
+        
+        <div class="mnemonic-card-box">
+            <span class="icon" id="mn-display-icon">🍎</span>
+            <div class="desc" id="mn-display-desc">Apple shape</div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="modal-btn primary" onclick="closeMnemonicModal()">Got It!</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // System Structural Base Dataset
+    const dataset = {
+        monographs: [
+            { name: "a", h: ["あ","い","う","え","お"], k: ["ア","イ","ウ","エ","オ"], r: ["a","i","u","e","o"] },
+            { name: "ka", h: ["か","き","く","け","こ"], k: ["カ","キ","ク","ケ","コ"], r: ["ka","ki","ku","ke","ko"] },
+            { name: "sa", h: ["さ","し","す","せ","そ"], k: ["サ","シ","ス","セ","ソ"], r: ["sa","shi","su","se","so"] },
+            { name: "ta", h: ["た","ち","つ","て","と"], k: ["タ","チ","ツ","テ","ト"], r: ["ta","chi","tsu","te","to"] },
+            { name: "na", h: ["な","に","ぬ","ね","の"], k: ["ナ","ニ","ヌ","ネ","ノ"], r: ["na","ni","nu","ne","no"] },
+            { name: "ha", h: ["は","ひ","ふ","へ","ほ"], k: ["ハ","ヒ","フ","ヘ","ホ"], r: ["ha","hi","fu","he","ho"] },
+            { name: "ma", h: ["ま","み","む","め","も"], k: ["マ","ミ","ム","メ","モ"], r: ["ma","mi","mu","me","mo"] },
+            { name: "ya", h: ["や","","ゆ","","よ"], k: ["ヤ","","ユ","","ヨ"], r: ["ya","","yu","","yo"] },
+            { name: "ra", h: ["ら","り","る","れ","ろ"], k: ["ラ","リ","レ","ロ","ロ"], r: ["ra","ri","ru","re","ro"] },
+            { name: "wa", h: ["わ","","","","を"], k: ["ワ","","","","ヲ"], r: ["wa","","","","wo"] },
+            { name: "n", h: ["ん","","","",""], k: ["ン","","","",""], r: ["n","","","",""] }
+        ],
+        diacritics: [
+            { name: "ga", h: ["が","ぎ","ぐ","げ","ご"], k: ["ガ","ギ","グ","ゲ","ゴ"], r: ["ga","gi","gu","ge","go"] },
+            { name: "za", h: ["ざ","じ","ず","ぜ","ぞ"], k: ["ザ","ジ","ズ","ゼ","ゾ"], r: ["za","ji","zu","ze","zo"] },
+            { name: "da", h: ["だ","ぢ","づ","で","ど"], k: ["ダ","ヂ","ヅ","デ","ド"], r: ["da","ji","zu","de","do"] },
+            { name: "ba", h: ["ば","び","ぶ","べ","ぼ"], k: ["バ","び","ブ","ベ","ボ"], r: ["ba","bi","bu","be","bo"] },
+            { name: "pa", h: ["ぱ","ぴ","ぷ","ぺ","ぽ"], k: ["パ","ピ","プ","ペ","ポ"], r: ["pa","pi","pu","pe","po"] }
+        ],
+        digraphs: [
+            { name: "kya", h: ["きゃ","きゅ","きょ"], k: ["キャ","キュ","キョ"], r: ["kya","kyu","kyo"] },
+            { name: "sha", h: ["しゃ","しゅ","しょ"], k: ["シャ","シュ","ショ"], r: ["sha","shu","sho"] },
+            { name: "cha", h: ["ちゃ","ちゅ","ちょ"], k: ["チャ","チュ","チョ"], r: ["cha","chu","cho"] },
+            { name: "nya", h: ["にゃ","にゅ","にょ"], k: ["ニャ","ニュ","ニョ"], r: ["nya","nyu","nyo"] },
+            { name: "hya", h: ["ひゃ","ひゅ","ひょ"], k: ["ヒャ","ヒュ","ヒョ"], r: ["hya","hyu","hyo"] },
+            { name: "mya", h: ["みゃ","みゅ","みょ"], k: ["ミャ","ミュ","ミョ"], r: ["mya","myu","myo"] },
+            { name: "rya", h: ["りゃ","りゅ","りょ"], k: ["リャ","リュ","リョ"], r: ["rya","ryu","ryo"] }
+        ],
+        digraphsDiacritics: [
+            { name: "gya", h: ["ぎゃ","ぎゅ","ぎょ"], k: ["ギャ","ギュ","ギョ"], r: ["gya","gyu","gyo"] },
+            { name: "ja", h: ["じゃ","じゅ","じょ"], k: ["ジャ","ジュ","ジョ"], r: ["ja","ju","jo"] },
+            { name: "bya", h: ["びゃ","びゅ","びょ"], k: ["ビャ","ビュ","ビョ"], r: ["bya","byu","byo"] },
+            { name: "pya", h: ["ぴゃ","ぴゅ","ぴょ"], k: ["ピャ","ピュ","ピョ"], r: ["pya","pya","pyo"] }
+        ]
+    };
+
+    // Your Explicit 46 Hiragana Visual Memory Guide Map Bank
+    const hiraganaMnemonics = {
+        "あ": { icon: "🍎", desc: "Apple shape" },
+        "い": { icon: "👀", desc: "Two eyes looking at you" },
+        "う": { icon: "🥊", desc: "Someone bent over after being punched in the stomach ('oo')" },
+        "え": { icon: "🥷", desc: "Energetic ninja striking a swift stance" },
+        "お": { icon: "🛸", desc: "UFO flying smoothly (with an extra cosmic stroke)" },
+        "か": { icon: "🔪", desc: "Sharp blade cutting through objects" },
+        "き": { icon: "🔑", desc: "A physical key that unlocks doors" },
+        "く": { icon: "🐦", desc: "Open beak of a singing Cuckoo bird" },
+        "け": { icon: "🎂", desc: "Delicious birthday cake with a candle line" },
+        "こ": { icon: "🐟", desc: "Two friendly koi fish swimming together" },
+        "さ": { icon: "😟", desc: "A sad face looking down (missing its complete smile line)" },
+        "し": { icon: "🎣", desc: "Curved fishing hook ready for a catch" },
+        "す": { icon: "🔫", desc: "A sleek gun sitting safely inside a glass case" },
+        "せ": { icon: "🗣", desc: "A sideways mouth wide open and talking out loud" },
+        "そ": { icon: "🧵", desc: "Zigzag sewing stitch moving down a seam" },
+        "た": { icon: "✝️", desc: "Perfect structure that looks like the letter 't' and 'a'" },
+        "ち": { icon: "😡", desc: "An angry cheerleader throwing a fit (mirror image of さ)" },
+        "つ": { icon: "🌊", desc: "A giant crashing Tsunami wave curling over" },
+        "て": { icon: "🐕", desc: "Tail of an excited, playful dog" },
+        "と": { icon: "🌪", desc: "Swirling winds of a powerful tornado" },
+        "な": { icon: "🥜", desc: "A very complicated, twisted nut shell" },
+        "に": { icon: "🦵", desc: "A side view of a human knee joint bending" },
+        "ぬ": { icon: "🍜", desc: "Two chopsticks picking up long noodles" },
+        "ね": { icon: "🐌", desc: "A little snail with a curled shell loop at the back" },
+        "の": { icon: "🚫", desc: "A bold universal 'No' restriction sign" },
+        "は": { icon: "🔤", desc: "Forms the direct layout of an 'H' paired with a small 'a'" },
+        "ひ": { icon: "😊", desc: "A big, wide happy smiling human mouth" },
+        "ふ": { icon: "🗻", desc: "The beautiful structured slopes of Mount Fuji" },
+        "へ": { icon: "⬆️", desc: "An arrow or mountain peak pointing up to the sky" },
+        "ほ": { icon: "🐴", desc: "The long snout structure of a horse face" },
+        "ま": { icon: "😷", desc: "A careful man wearing a protective face mask" },
+        "み": { icon: "🎵", desc: "Looks exactly like a flowing musical note" },
+        "む": { icon: "🐄", desc: "A cow face hanging out and saying 'moo'" },
+        "め": { icon: "🍜", desc: "A sloppy bowl of dropped noodles creating a huge mess" },
+        "mo": { icon: "🦎", desc: "The curled under tail of a monitor lizard" },
+        "も": { icon: "🦎", desc: "The curled under tail of a monitor lizard" },
+        "ら": { icon: "🐰", desc: "A cute sitting rabbit with its ears perked up" },
+        "り": { icon: "🌊", desc: "A split pair of lines showing a flowing river" },
+        "る": { icon: "💎", desc: "A hand carefully holding onto a beautiful ruby gemstone" },
+        "れ": { icon: "🦌", desc: "A majestic reindeer with its back leg extended" },
+        "ろ": { icon: "❌", desc: "Looks like る but the ruby gemstone was stolen (robbed!)" },
+        "や": { icon: "🐃", desc: "A majestic yak showing off its strong head horns" },
+        "ゆ": { icon: "🦄", desc: "A mythical, leaping unicorn silhouette" },
+        "よ": { icon: "🪀", desc: "A classic finger toy yo-yo rolling on its string line" },
+        "わ": { icon: "🦢", desc: "An elegant white swan resting on smooth waters" },
+        "を": { icon: "🧱", desc: "A heavy boot creating a sudden crack in a wall" },
+        "ん": { icon: "🔤", desc: "Looks exactly like a stylized, italic lowercase 'n'" }
+    };
+
+    const alternateRomajiMap = { 'shi': 'si', 'si': 'shi', 'tsu': 'tu', 'tu': 'tsu', 'chi': 'ti', 'ti': 'chi', 'ji': 'zi', 'zi': 'ji', 'fu': 'hu', 'hu': 'fu' };
+
+    let selectedSystem = 'hiragana'; 
+    let activeQuizDeck = [];
+    let currentQuizIndex = 0;
+    let quizHistory = { correct: 0, wrongItems: [] };
+    let isModalOpen = false;
+
+    function showScreen(screenId) {
+        document.getElementById('screen-menu').classList.add('hidden');
+        document.getElementById('screen-chart').classList.add('hidden');
+        document.getElementById('screen-setup').classList.add('hidden');
+        document.getElementById('screen-quiz').classList.add('hidden');
+        document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    /* Reference Sheet Chart Logic */
+    function openChart(system) {
+        selectedSystem = system;
+        document.getElementById('chart-main-title').innerText = system === 'hiragana' ? 'Hiragana Chart' : 'Katakana Chart';
+        
+        // Only display memory toggles for Hiragana for now
+        const toggleWrapper = document.getElementById('mnemonic-toggle-wrapper');
+        if (system === 'hiragana') {
+            toggleWrapper.classList.remove('hidden');
+        } else {
+            toggleWrapper.classList.add('hidden');
+            document.getElementById('toggle-mnemonic-view').checked = false;
+        }
+
+        renderChartSection('chart-view-monographs', dataset.monographs);
+        renderChartSection('chart-view-diacritics', dataset.diacritics);
+        renderChartSection('chart-view-digraphs', dataset.digraphs);
+        renderChartSection('chart-view-digraphs-diacritics', dataset.digraphsDiacritics);
+        
+        showScreen('screen-chart');
+    }
+
+    function renderChartSection(containerId, dataArray) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        const sysKey = selectedSystem === 'hiragana' ? 'h' : 'k';
+        const showMnemonics = document.getElementById('toggle-mnemonic-view').checked;
+
+        dataArray.forEach(group => {
+            group[sysKey].forEach((char, idx) => {
+                const cell = document.createElement('div');
+                if (!char) {
+                    cell.className = 'chart-cell empty';
+                } else {
+                    cell.className = 'chart-cell';
+                    const romajiVal = group.r[idx];
+                    
+                    let mnemonicBadge = '';
+                    if (showMnemonics && selectedSystem === 'hiragana' && hiraganaMnemonics[char]) {
+                        mnemonicBadge = `<span class="mnemonic-hint">${hiraganaMnemonics[char].icon} ${hiraganaMnemonics[char].desc}</span>`;
+                    }
+
+                    cell.innerHTML = `<div class="jp">${char}</div><div class="rm">${romajiVal}</div>${mnemonicBadge}`;
+                    cell.onclick = () => inspectCharacterMnemonic(char, romajiVal);
+                }
+                container.appendChild(cell);
+            });
+        });
+    }
+
+    function handleMnemonicToggle() {
+        renderChartSection('chart-view-monographs', dataset.monographs);
+        renderChartSection('chart-view-diacritics', dataset.diacritics);
+        renderChartSection('chart-view-digraphs', dataset.digraphs);
+        renderChartSection('chart-view-digraphs-diacritics', dataset.digraphsDiacritics);
+    }
+
+    /* Mnemonic Inspector Card Pop-up Display */
+    function inspectCharacterMnemonic(char, romaji) {
+        // If it's katakana or has no mnemonic data, do standard click fallback behavior
+        if (selectedSystem !== 'hiragana' || !hiraganaMnemonics[char]) return;
+
+        const data = hiraganaMnemonics[char];
+        document.getElementById('mn-display-kana').innerText = char;
+        document.getElementById('mn-display-romaji').innerText = `Sound Value: ${romaji}`;
+        document.getElementById('mn-display-icon').innerText = data.icon;
+        document.getElementById('mn-display-desc').innerText = data.desc;
+
+        // Route main overlay views
+        document.getElementById('app-modal').classList.remove('hidden');
+        document.getElementById('modal-content-results').classList.add('hidden');
+        document.getElementById('modal-content-mnemonic').classList.remove('hidden');
+        isModalOpen = true;
+    }
+
+    function closeMnemonicModal() {
+        document.getElementById('app-modal').classList.add('hidden');
+        document.getElementById('modal-content-mnemonic').classList.add('hidden');
+        isModalOpen = false;
+    }
+
+    /* Setup Config View Logic */
+    function selectSystem(system) {
+        selectedSystem = system;
+        document.getElementById('setup-title').innerText = system === 'hiragana' ? 'Hiragana Quiz Setup' : 'Katakana Quiz Setup';
+        
+        renderSelectionGrid('select-monographs', dataset.monographs, 'select-monographs');
+        renderSelectionGrid('select-diacritics', dataset.diacritics, 'select-diacritics');
+        renderSelectionGrid('select-digraphs', dataset.digraphs, 'select-digraphs');
+        renderSelectionGrid('select-digraphs-diacritics', dataset.digraphsDiacritics, 'select-digraphs-diacritics');
+        
+        showScreen('screen-setup');
+    }
+
+    function renderSelectionGrid(containerId, dataArray, sectionKey) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        const sysKey = selectedSystem === 'hiragana' ? 'h' : 'k';
+
+        dataArray.forEach((group, index) => {
+            const card = document.createElement('div');
+            card.className = 'column-card selected'; 
+            card.dataset.section = sectionKey;
+            card.dataset.index = index;
+
+            const sampleChar = group[sysKey].find(c => c !== "") || "?";
+            card.innerHTML = `
+                <div class="column-preview">${sampleChar}<span>${group.name}</span></div>
+                <div class="checkbox-custom"></div>
+            `;
+            card.onclick = () => card.classList.toggle('selected');
+            container.appendChild(card);
+        });
+    }
+
+    function toggleAllGroups(selectTrue) {
+        document.querySelectorAll('.column-card').forEach(card => {
+            if (selectTrue) card.classList.add('selected');
+            else card.classList.remove('selected');
+        });
+    }
+
+    /* Core Quiz Processing System */
+    function startQuiz() {
+        activeQuizDeck = [];
+        const selectedCards = document.querySelectorAll('.column-card.selected');
+
+        selectedCards.forEach(card => {
+            const section = card.dataset.section;
+            const index = parseInt(card.dataset.index);
+            let pool;
+
+            if (section === 'select-monographs') pool = dataset.monographs[index];
+            if (section === 'select-diacritics') pool = dataset.diacritics[index];
+            if (section === 'select-digraphs') pool = dataset.digraphs[index];
+            if (section === 'select-digraphs-diacritics') pool = dataset.digraphsDiacritics[index];
+
+            const sysKey = selectedSystem === 'hiragana' ? 'h' : 'k';
+            pool[sysKey].forEach((char, i) => {
+                if (char) { 
+                    activeQuizDeck.push({ character: char, romaji: pool.r[i] });
+                }
+            });
+        });
+
+        if (activeQuizDeck.length === 0) {
+            alert("Please select at least one row group to practice!");
+            return;
+        }
+
+        activeQuizDeck.sort(() => Math.random() - 0.5);
+        currentQuizIndex = 0;
+        quizHistory = { correct: 0, wrongItems: [] };
+        
+        document.getElementById('quiz-type-label').innerText = `${selectedSystem.toUpperCase()} QUIZ`;
+        document.getElementById('score-max').innerText = activeQuizDeck.length;
+        
+        showScreen('screen-quiz');
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        if (currentQuizIndex >= activeQuizDeck.length) {
+            triggerCompletionScreen();
+            return;
+        }
+
+        document.getElementById('score-total').innerText = currentQuizIndex;
+        document.getElementById('quiz-feedback').innerText = '';
+        document.getElementById('quiz-input').value = '';
+        
+        const currentItem = activeQuizDeck[currentQuizIndex];
+        document.getElementById('target-char').innerText = currentItem.character;
+        document.getElementById('quiz-input').focus();
+    }
+
+    function handleSubmission(event) {
+        event.preventDefault();
+        const inputElement = document.getElementById('quiz-input');
+        const userInput = inputElement.value.trim().toLowerCase();
+        const feedback = document.getElementById('quiz-feedback');
+        const currentItem = activeQuizDeck[currentQuizIndex];
+
+        if (!userInput || feedback.innerText !== '') return;
+
+        const isTargetMatch = (userInput === currentItem.romaji);
+        const isAlternateMatch = (alternateRomajiMap[currentItem.romaji] && userInput === alternateRomajiMap[currentItem.romaji]);
+
+        if (isTargetMatch || isAlternateMatch) {
+            quizHistory.correct++;
+            feedback.innerText = "Correct! 🎉";
+            feedback.className = "feedback correct";
+        } else {
+            feedback.innerText = `Incorrect! Answer: ${currentItem.romaji}`;
+            feedback.className = "feedback incorrect";
+            quizHistory.wrongItems.push({
+                kana: currentItem.character,
+                correctRomaji: currentItem.romaji,
+                userAnswer: userInput || "blank"
+            });
+        }
+
+        currentQuizIndex++;
+        setTimeout(nextQuestion, 1200);
+    }
+
+    function triggerCompletionScreen() {
+        document.getElementById('modal-score-text').innerHTML = `${quizHistory.correct} <span>/ ${activeQuizDeck.length}</span>`;
+        const errorsBox = document.getElementById('modal-errors-box');
+        const errorItemsList = document.getElementById('modal-wrong-items');
+        
+        errorItemsList.innerHTML = '';
+        if (quizHistory.wrongItems.length > 0) {
+            errorsBox.classList.remove('hidden');
+            quizHistory.wrongItems.forEach(item => {
+                const badge = document.createElement('span');
+                badge.className = 'wrong-item';
+                badge.innerHTML = `<b>${item.kana}</b>: ${item.correctRomaji} (yours: ${item.userAnswer})`;
+                errorItemsList.appendChild(badge);
+            });
+        } else {
+            errorsBox.classList.add('hidden');
+        }
+
+        document.getElementById('app-modal').classList.remove('hidden');
+        document.getElementById('modal-content-mnemonic').classList.add('hidden');
+        document.getElementById('modal-content-results').classList.remove('hidden');
+        isModalOpen = true;
+    }
+
+    function restartQuizDeck() {
+        document.getElementById('app-modal').classList.add('hidden');
+        document.getElementById('modal-content-results').classList.add('hidden');
+        isModalOpen = false;
+        activeQuizDeck.sort(() => Math.random() - 0.5);
+        currentQuizIndex = 0;
+        quizHistory = { correct: 0, wrongItems: [] };
+        nextQuestion();
+    }
+
+    function closeModalToMenu() {
+        document.getElementById('app-modal').classList.add('hidden');
+        document.getElementById('modal-content-results').classList.add('hidden');
+        isModalOpen = false;
+        showScreen('screen-menu');
+    }
+
+    function exitQuiz() {
+        if (confirm("Are you sure you want to stop this quiz session?")) {
+            showScreen('screen-setup');
+        }
+    }
+
+    // Modal Global Keyboard Shortcuts Handler
+    window.addEventListener('keydown', (e) => {
+        if (!isModalOpen) return;
+        
+        // If mnemonic inspector modal is active
+        if (!document.getElementById('modal-content-mnemonic').classList.contains('hidden')) {
+            if (e.key === 'Enter' || e.key === 'Escape') {
+                e.preventDefault();
+                closeMnemonicModal();
+            }
+            return;
+        }
+
+        // If results report card modal is active
+        if (!document.getElementById('modal-content-results').classList.contains('hidden')) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                restartQuizDeck();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeModalToMenu();
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
